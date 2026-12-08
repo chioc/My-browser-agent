@@ -1,0 +1,7 @@
+# ローカル設定（API キー等）とメモデータは Git に入れない
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+*.log

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="__CSRF_TOKEN__">
+  <title>自分専用ブラウザエージェント</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="app-name">自分専用ブラウザエージェント <small>v0.1</small></span>
+    <span id="mode-badge" class="badge" role="status">接続状態を確認中…</span>
+  </header>
+
+  <main class="home">
+    <h1>前回の続きから始めましょう</h1>
+    <p>右下のキャラクターをクリック（または Tab で選んで Enter）するとパネルが開きます。<kbd>Esc</kbd> で閉じます。</p>
+    <p id="storage-warning" class="error-box" hidden></p>
+  </main>
+
+  <section id="panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title" hidden>
+    <div class="panel-head">
+      <h2 id="panel-title">何をしますか？</h2>
+      <button type="button" id="panel-close" class="ghost">閉じる</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="機能">
+      <button type="button" role="tab" id="tab-btn-recent" aria-controls="tab-recent" aria-selected="true">前回の続き</button>
+      <button type="button" role="tab" id="tab-btn-write" aria-controls="tab-write" aria-selected="false">メモを書く</button>
+      <button type="button" role="tab" id="tab-btn-search" aria-controls="tab-search" aria-selected="false">探す</button>
+      <button type="button" role="tab" id="tab-btn-ai" aria-controls="tab-ai" aria-selected="false">AI に頼む</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 前回の続き -->
+      <div id="tab-recent" role="tabpanel" aria-labelledby="tab-btn-recent">
+        <p class="note">最近のメモを登録日時の新しい順に最大 3 件表示します。表示だけでは AI に送りません。</p>
+        <button type="button" id="recent-load">前回の続きを見る</button>
+        <div id="recent-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <!-- メモを書く -->
+      <div id="tab-write" role="tabpanel" aria-labelledby="tab-btn-write" hidden>
+        <label>タイトル<input type="text" id="write-title" maxlength="200" autocomplete="off"></label>
+        <label>本文<textarea id="write-body" rows="7" placeholder="やったこと・気づいたこと&#10;&#10;次にやること: "></textarea></label>
+        <label>タグ（任意・カンマ区切り）<input type="text" id="write-tags" maxlength="300" autocomplete="off" placeholder="例: LED, 教材"></label>
+        <div class="row">
+          <button type="button" id="write-save" class="primary">保存</button>
+          <span class="note">保存すると新しいメモとして追記されます（編集・削除は初版ではできません）。</span>
+        </div>
+        <div id="write-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <!-- 探す -->
+      <div id="tab-search" role="tabpanel" aria-labelledby="tab-btn-search" hidden>
+        <div class="row">
+          <input type="search" id="search-q" maxlength="200" placeholder="キーワード（空白区切りですべてを含むもの）" aria-label="検索語">
+          <button type="button" id="search-go">探す</button>
+        </div>
+        <div id="search-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <!-- AI に頼む -->
+      <div id="tab-ai" role="tabpanel" aria-labelledby="tab-btn-ai" hidden>
+        <label>質問（<span id="ai-q-count">0</span>/500 文字）
+          <textarea id="ai-question" rows="2" maxlength="500" placeholder="例: LiLaC の LED 教材で、次は何を確かめるんだっけ？"></textarea>
+        </label>
+        <div class="row">
+          <input type="search" id="ai-find-q" maxlength="200" placeholder="対象にするメモを探す" aria-label="対象にするメモを探す">
+          <button type="button" id="ai-find-go">探す</button>
+          <button type="button" id="ai-find-recent" class="ghost">最近のメモ</button>
+        </div>
+        <div id="ai-candidates" class="result"></div>
+        <h3>AI に渡すメモ（<span id="ai-target-count">0</span>/3 件・抜粋は 1 件 800 文字まで）</h3>
+        <div id="ai-targets"><p class="note">まだ選ばれていません。上で探して「AI の対象に追加」を押してください。</p></div>
+        <div class="row">
+          <button type="button" id="ai-prepare" class="primary">送信内容を確認</button>
+          <span class="note">確認するだけでは送信しません。</span>
+        </div>
+        <div id="ai-preview" class="preview" hidden></div>
+        <div id="ai-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <!-- メモを開く -->
+      <div id="note-view" hidden>
+        <button type="button" id="note-back" class="ghost">← 戻る</button>
+        <h3 id="note-title"></h3>
+        <p class="meta" id="note-meta"></p>
+        <pre class="note-body" id="note-body"></pre>
+        <div class="row"><button type="button" id="note-add-ai">AI の対象に追加</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="char-wrap">
+    <div id="char-status" class="bubble" aria-live="polite">待機中</div>
+    <button type="button" id="character" class="character state-idle" aria-controls="panel" aria-expanded="false" aria-label="キャラクター：パネルを開く">
+      <img src="/character.svg" alt="" width="80" height="80">
+    </button>
+  </div>
+</body>
+</html>
