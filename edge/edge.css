@@ -1,0 +1,10 @@
+/* ---- Edge 版の追加分 ---- */
+.badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.topbar button { font-size: 13px; padding: 4px 10px; }
+.rules { margin-top: 16px; padding: 10px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.rules ul { margin: 6px 0 0; padding-left: 20px; }
+code { background: var(--accent-soft); padding: 0 4px; border-radius: 4px; }
+#preview-prompt { max-height: 260px; }
+details { margin-top: 10px; font-size: 13px; }
+summary { cursor: pointer; color: var(--muted); }
+#copy-status:empty { display: none; }
